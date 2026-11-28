@@ -976,15 +976,19 @@ textarea:focus {
 }
 
 .batch-preview {
-  max-height: 260px;
+  max-height: 300px;
+  max-width: 100%;
   overflow: auto;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
   border: 1px solid #f0d6e0;
   border-radius: 12px;
   margin-bottom: 12px;
 }
 
 .batch-preview table {
-  width: 100%;
+  width: max-content;
+  min-width: 100%;
   border-collapse: collapse;
   font-size: 0.78rem;
 }
@@ -1027,4 +1031,28 @@ textarea:focus {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
   gap: 10px;
+}
+
+/* 批量弹窗：更宽，表格可横向滚动 */
+#batch-dialog {
+  width: min(1040px, calc(100vw - 24px));
+}
+
+#batch-dialog .record-form {
+  min-width: 0;
+}
+
+#batch-dialog .form-grid,
+#batch-dialog .batch-defaults-grid {
+  min-width: 0;
+}
+
+@media (max-width: 640px) {
+  #batch-dialog {
+    width: calc(100vw - 12px);
+  }
+
+  #batch-dialog .dialog-head {
+    padding: 18px 16px 14px;
+  }
 }
