@@ -28,6 +28,17 @@
     saveButton: $("save-button"),
     formError: $("form-error"),
     toast: $("toast"),
+    batch: $("batch-button"),
+    batchDialog: $("batch-dialog"),
+    batchForm: $("batch-form"),
+    batchText: $("batch-text"),
+    batchParse: $("batch-parse"),
+    batchCount: $("batch-count"),
+    batchPreview: $("batch-preview"),
+    batchError: $("batch-error"),
+    batchSave: $("batch-save"),
+    batchCancel: $("batch-cancel"),
+    closeBatch: $("close-batch"),
   };
 
   const state = {
@@ -112,6 +123,11 @@
   function setFormError(message) {
     els.formError.textContent = message || "";
     els.formError.hidden = !message;
+  }
+
+  function setBatchError(message) {
+    els.batchError.textContent = message || "";
+    els.batchError.hidden = !message;
   }
 
   function toast(message, duration = 3200) {
@@ -401,6 +417,148 @@
     }
   }
 
+  const BATCH_FIELDS = [
+    "date", "time", "callsign", "freq_rx", "freq_tx", "mode",
+    "rst_sent", "rst_rcvd", "qth", "rig", "ant", "pwr", "remarks",
+  ];
+  const BATCH_LIMIT = 200;
+
+  function splitBatchLine(line) {
+    const parts = line.includes("\t") ? line.split("\t") : line.split(",");
+    return parts.map((value) => value.trim().replace(/^"|"$/g, ""));
+  }
+
+  function parseBatchText(text) {
+    const rows = [];
+    let headerSkipped = false;
+    String(text || "").split(/\r?\n/).forEach((raw, index) => {
+      if (!raw.trim()) return;
+      const cells = splitBatchLine(raw);
+      if (!headerSkipped && /^(date|日期)$/i.test(cells[0] || "")) {
+        headerSkipped = true;
+        return;
+      }
+      headerSkipped = true;
+      const row = { _line: index + 1, _problems: [] };
+      BATCH_FIELDS.forEach((field, i) => {
+        row[field] = cells[i] || "";
+      });
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(row.date)) row._problems.push("日期需 YYYY-MM-DD");
+      if (!/^\d{2}:\d{2}$/.test(row.time)) row._problems.push("时间需 HH:MM");
+      if (!row.callsign) row._problems.push("缺呼号");
+      rows.push(row);
+    });
+    return { rows, bad: rows.filter((row) => row._problems.length) };
+  }
+
+  function renderBatchPreview(result) {
+    els.batchPreview.hidden = false;
+    els.batchPreview.replaceChildren();
+
+    if (!result.rows.length) {
+      els.batchCount.textContent = "没有解析到数据";
+      els.batchSave.disabled = true;
+      els.batchSave.textContent = "提交 0 条";
+      return;
+    }
+
+    const table = document.createElement("table");
+    const thead = document.createElement("thead");
+    const headRow = document.createElement("tr");
+    ["行", ...BATCH_FIELDS.slice(0, 6)].forEach((label) => {
+      const th = document.createElement("th");
+      th.textContent = label;
+      headRow.appendChild(th);
+    });
+    thead.appendChild(headRow);
+    table.appendChild(thead);
+
+    const tbody = document.createElement("tbody");
+    result.rows.forEach((row) => {
+      const tr = document.createElement("tr");
+      if (row._problems.length) tr.className = "is-bad";
+      const values = [String(row._line), ...BATCH_FIELDS.slice(0, 6).map((f) => row[f])];
+      values.forEach((value, i) => {
+        const td = document.createElement("td");
+        td.textContent = i === 0 && row._problems.length ? `${value} ✕` : value;
+        if (i === 0 && row._problems.length) td.title = row._problems.join("；");
+        tr.appendChild(td);
+      });
+      tbody.appendChild(tr);
+    });
+    table.appendChild(tbody);
+    els.batchPreview.appendChild(table);
+
+    const total = result.rows.length;
+    els.batchCount.textContent = result.bad.length
+      ? `共 ${total} 行，${result.bad.length} 行有问题`
+      : `共 ${total} 行，可提交`;
+    els.batchSave.disabled = result.bad.length > 0;
+    els.batchSave.textContent = `提交 ${total} 条`;
+  }
+
+  function openBatchDialog() {
+    els.batchText.value = "";
+    els.batchPreview.hidden = true;
+    els.batchPreview.replaceChildren();
+    els.batchCount.textContent = "";
+    els.batchSave.disabled = true;
+    els.batchSave.textContent = "提交 0 条";
+    setBatchError("");
+    els.batchDialog.showModal();
+    els.batchText.focus();
+  }
+
+  function closeBatchDialog() {
+    els.batchDialog.close();
+  }
+
+  async function submitBatch(event) {
+    event.preventDefault();
+    const result = parseBatchText(els.batchText.value);
+    if (!result.rows.length) {
+      setBatchError("粘贴区没有数据");
+      return;
+    }
+    if (result.bad.length) {
+      setBatchError(`有 ${result.bad.length} 行格式不正确，先修正再提交`);
+      return;
+    }
+    if (result.rows.length > BATCH_LIMIT) {
+      setBatchError(`单次最多 ${BATCH_LIMIT} 条`);
+      return;
+    }
+
+    els.batchSave.disabled = true;
+    els.batchSave.textContent = "提交中…";
+    setBatchError("");
+
+    try {
+      const records = result.rows.map((row) => {
+        const item = {};
+        BATCH_FIELDS.forEach((field) => {
+          item[field] = row[field];
+        });
+        return item;
+      });
+      const data = await api("api/records/batch", {
+        method: "POST",
+        body: JSON.stringify({ records }),
+      });
+      state.records = data.records || [];
+      updateStats(data);
+      renderRecords();
+      closeBatchDialog();
+      toast(syncMessage(`已新增 ${data.added || records.length} 条记录`, data.sync),
+        syncDuration(data.sync));
+    } catch (error) {
+      setBatchError(error.message);
+    } finally {
+      els.batchSave.disabled = false;
+      els.batchSave.textContent = `提交 ${result.rows.length} 条`;
+    }
+  }
+
   async function deleteRecord(record) {
     const label = `${record.callsign || "未填写呼号"} · ${record.date || "未填写日期"}`;
     const confirmed = window.confirm(`确定删除这条记录吗？\n\n${label}\n\n保存时会自动备份 data.js。`);
@@ -479,6 +637,17 @@
   els.loginForm.addEventListener("submit", handleLogin);
   els.logout.addEventListener("click", logout);
   els.add.addEventListener("click", openAddDialog);
+  els.batch.addEventListener("click", openBatchDialog);
+  els.batchParse.addEventListener("click", () => {
+    setBatchError("");
+    renderBatchPreview(parseBatchText(els.batchText.value));
+  });
+  els.batchForm.addEventListener("submit", submitBatch);
+  els.closeBatch.addEventListener("click", closeBatchDialog);
+  els.batchCancel.addEventListener("click", closeBatchDialog);
+  els.batchDialog.addEventListener("click", (event) => {
+    if (event.target === els.batchDialog) closeBatchDialog();
+  });
   els.search.addEventListener("input", () => {
     state.query = els.search.value;
     renderRecords();

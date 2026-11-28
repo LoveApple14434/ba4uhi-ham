@@ -59,7 +59,10 @@
           <p class="admin-lead">新增、修改或删除通联记录。每次保存都会自动备份原始数据文件。</p>
           <p class="sync-state" id="sync-state" hidden></p>
         </div>
-        <button class="btn btn-primary" id="add-button" type="button">＋ 新增记录</button>
+        <div class="head-actions">
+          <button class="btn btn-quiet" id="batch-button" type="button">批量新增</button>
+          <button class="btn btn-primary" id="add-button" type="button">＋ 新增记录</button>
+        </div>
       </header>
 
       <section class="stats-row" aria-label="记录统计">
@@ -220,6 +223,46 @@
         <div>
           <button class="btn btn-quiet" id="cancel-dialog" type="button">取消</button>
           <button class="btn btn-primary" id="save-button" type="submit">保存记录</button>
+        </div>
+      </footer>
+    </form>
+  </dialog>
+
+  <dialog class="record-dialog" id="batch-dialog" aria-labelledby="batch-title">
+    <form id="batch-form" class="record-form" novalidate>
+      <header class="dialog-head">
+        <div>
+          <p class="eyebrow">BATCH IMPORT</p>
+          <h2 id="batch-title">批量新增记录</h2>
+        </div>
+        <button class="icon-button" id="close-batch" type="button" aria-label="关闭">×</button>
+      </header>
+
+      <div class="form-grid">
+        <label class="field span-2">
+          <span>粘贴区（每行一条）</span>
+          <textarea id="batch-text" rows="8" spellcheck="false" placeholder="2026-11-15&#9;20:15&#9;BA4VTJ&#9;438.500&#9;438.500&#9;FM&#9;59&#9;59&#9;镇江市宝华镇&#9;FT-891&#9;GP&#9;100W"></textarea>
+        </label>
+      </div>
+
+      <p class="batch-hint">
+        列顺序固定：<code>date, time, callsign, freq_rx, freq_tx, mode, rst_sent, rst_rcvd, qth, rig, ant, pwr, remarks</code><br>
+        分隔符用 Tab 或逗号，后面的列可省略；首行若是表头会自动跳过；单次最多 200 条。
+      </p>
+
+      <div class="batch-actions">
+        <button class="btn btn-quiet" id="batch-parse" type="button">解析预览</button>
+        <span class="batch-count" id="batch-count"></span>
+      </div>
+
+      <div class="batch-preview" id="batch-preview" hidden></div>
+
+      <p class="form-error" id="batch-error" role="alert" hidden></p>
+      <footer class="dialog-actions">
+        <span class="save-note">整批一次写入，任一行不合法则全部不提交</span>
+        <div>
+          <button class="btn btn-quiet" id="batch-cancel" type="button">取消</button>
+          <button class="btn btn-primary" id="batch-save" type="submit" disabled>提交 0 条</button>
         </div>
       </footer>
     </form>

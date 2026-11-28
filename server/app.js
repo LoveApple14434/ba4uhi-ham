@@ -27,6 +27,7 @@ loadEnv(ENV_FILE);
 const PORT = Number(process.env.PORT || 3010);
 const HOST = process.env.HOST || "127.0.0.1";
 const BASE_PATH = normalizeBase(process.env.BASE_PATH || "/admin");
+const BATCH_LIMIT = 200;
 const DATA_FILE = path.resolve(process.env.DATA_FILE || path.join(APP_DIR, "..", "assets", "data.js"));
 const BACKUP_DIR = path.resolve(process.env.BACKUP_DIR || path.join(APP_DIR, "backups"));
 const ADMIN_PASSWORD = process.env.ADMIN_PASSWORD || "";
@@ -752,6 +753,44 @@ async function handleApi(req, res, apiPath) {
     requireAuth(req);
     const data = readData();
     sendJson(res, 200, listResponse(data));
+    return;
+  }
+
+  if (apiPath === "/api/records/batch" && req.method === "POST") {
+    if (!sameOrigin(req)) throw new HttpError(403, "Origin 校验失败");
+    const found = requireAuth(req);
+    requireCsrf(req, found.session);
+
+    const body = await readJsonBody(req);
+    const items = Array.isArray(body.records) ? body.records : null;
+    if (!items) throw new HttpError(400, "缺少 records 数组");
+    if (!items.length) throw new HttpError(400, "没有可提交的记录");
+    if (items.length > BATCH_LIMIT) {
+      throw new HttpError(400, `单次最多新增 ${BATCH_LIMIT} 条，当前 ${items.length} 条`);
+    }
+
+    const prepared = [];
+    const errors = [];
+    items.forEach((item, index) => {
+      try {
+        prepared.push(buildRecord(item || {}, null));
+      } catch (error) {
+        errors.push(`第 ${index + 1} 行：${error.message || "格式不正确"}`);
+      }
+    });
+
+    if (errors.length) {
+      const head = errors.slice(0, 5).join("；");
+      const more = errors.length > 5 ? `；等共 ${errors.length} 处问题` : "";
+      throw new HttpError(400, head + more);
+    }
+
+    // 一次写入 + 一次 GitHub 同步，全部成功或全部不写
+    const result = await mutateData((data) => {
+      prepared.forEach((record) => data.records.push(record));
+      return { ...listResponse(data), added: prepared.length };
+    });
+    sendJson(res, 200, { ok: true, ...result });
     return;
   }
 
