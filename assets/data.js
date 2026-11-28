@@ -1433,16 +1433,37 @@ window.HAM_DATA = {
       "grid": "",
       "name": "",
       "timestamp": "2026-11-28T11:27:00.799Z"
+    },
+    {
+      "date": "2026-11-28",
+      "time": "19:28",
+      "callsign": "BI1UJI",
+      "freq_rx": "14.27",
+      "freq_tx": "14.27",
+      "mode": "SSB",
+      "rst_sent": 59,
+      "rst_rcvd": 59,
+      "qth": "北京昌平",
+      "rig": "IC-7300",
+      "ant": "倒V",
+      "pwr": "",
+      "my_rig": "YAESU FT-891",
+      "my_ant": "GP",
+      "my_pwr": "15",
+      "remarks": "",
+      "grid": "",
+      "name": "",
+      "timestamp": "2026-11-28T11:28:52.369Z"
     }
   ],
   "sourceStats": {
-    "total_qsos": 82,
-    "last_updated": "2026-11-28T11:27:00.800Z",
-    "unique_callsigns": 70
+    "total_qsos": 83,
+    "last_updated": "2026-11-28T11:28:52.370Z",
+    "unique_callsigns": 71
   },
   "sourceMeta": {
     "version": "2.0",
     "generated_by": "ham-qsl-log",
-    "generated_at": "2026-11-28T11:27:00.800Z"
+    "generated_at": "2026-11-28T11:28:52.370Z"
   }
 };
