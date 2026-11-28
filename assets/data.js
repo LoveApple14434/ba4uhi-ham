@@ -1853,37 +1853,16 @@ window.HAM_DATA = {
       "grid": "FT-891",
       "name": "",
       "timestamp": "2026-11-28T11:36:01.874Z"
-    },
-    {
-      "date": "2026-11-28",
-      "time": "16:00",
-      "callsign": "VR2CO",
-      "freq_rx": "28.01852",
-      "freq_tx": "28.01852",
-      "mode": "cw",
-      "rst_sent": 599,
-      "rst_rcvd": 599,
-      "qth": "/",
-      "rig": "GP",
-      "ant": "100",
-      "pwr": "",
-      "my_rig": "YAESU FT-891",
-      "my_ant": "GP",
-      "my_pwr": "100",
-      "remarks": "",
-      "grid": "FT-891",
-      "name": "",
-      "timestamp": "2026-11-28T11:36:01.874Z"
     }
   ],
   "sourceStats": {
-    "total_qsos": 103,
-    "last_updated": "2026-11-28T11:36:01.884Z",
-    "unique_callsigns": 91
+    "total_qsos": 102,
+    "last_updated": "2026-11-28T11:37:08.902Z",
+    "unique_callsigns": 90
   },
   "sourceMeta": {
     "version": "2.0",
     "generated_by": "ham-qsl-log",
-    "generated_at": "2026-11-28T11:36:01.884Z"
+    "generated_at": "2026-11-28T11:37:08.902Z"
   }
 };
