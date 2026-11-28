@@ -1436,7 +1436,7 @@ window.HAM_DATA = {
     },
     {
       "date": "2026-11-28",
-      "time": "19:28",
+      "time": "11:12",
       "callsign": "BI1UJI",
       "freq_rx": "14.27",
       "freq_tx": "14.27",
@@ -1453,17 +1453,17 @@ window.HAM_DATA = {
       "remarks": "",
       "grid": "",
       "name": "",
-      "timestamp": "2026-11-28T11:28:52.369Z"
+      "timestamp": "2026-11-28T11:29:03.396Z"
     }
   ],
   "sourceStats": {
     "total_qsos": 83,
-    "last_updated": "2026-11-28T11:28:52.370Z",
+    "last_updated": "2026-11-28T11:29:03.397Z",
     "unique_callsigns": 71
   },
   "sourceMeta": {
     "version": "2.0",
     "generated_by": "ham-qsl-log",
-    "generated_at": "2026-11-28T11:28:52.370Z"
+    "generated_at": "2026-11-28T11:29:03.397Z"
   }
 };
