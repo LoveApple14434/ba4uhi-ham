@@ -39,6 +39,9 @@
     batchSave: $("batch-save"),
     batchCancel: $("batch-cancel"),
     closeBatch: $("close-batch"),
+    batchMyRig: $("batch-my-rig"),
+    batchMyAnt: $("batch-my-ant"),
+    batchMyPwr: $("batch-my-pwr"),
   };
 
   const state = {
@@ -419,8 +422,12 @@
 
   const BATCH_FIELDS = [
     "date", "time", "callsign", "freq_rx", "freq_tx", "mode",
-    "rst_sent", "rst_rcvd", "qth", "rig", "ant", "pwr", "remarks",
+    "rst_sent", "rst_rcvd", "qth", "grid",
+    "rig", "ant", "pwr", "name",
+    "my_rig", "my_ant", "my_pwr",
+    "remarks",
   ];
+  const BATCH_PREVIEW_FIELDS = ["date", "time", "callsign", "freq_rx", "mode", "qth"];
   const BATCH_LIMIT = 200;
 
   function splitBatchLine(line) {
@@ -465,7 +472,7 @@
     const table = document.createElement("table");
     const thead = document.createElement("thead");
     const headRow = document.createElement("tr");
-    ["行", ...BATCH_FIELDS.slice(0, 6)].forEach((label) => {
+    ["行", ...BATCH_PREVIEW_FIELDS].forEach((label) => {
       const th = document.createElement("th");
       th.textContent = label;
       headRow.appendChild(th);
@@ -477,7 +484,7 @@
     result.rows.forEach((row) => {
       const tr = document.createElement("tr");
       if (row._problems.length) tr.className = "is-bad";
-      const values = [String(row._line), ...BATCH_FIELDS.slice(0, 6).map((f) => row[f])];
+      const values = [String(row._line), ...BATCH_PREVIEW_FIELDS.map((f) => row[f])];
       values.forEach((value, i) => {
         const td = document.createElement("td");
         td.textContent = i === 0 && row._problems.length ? `${value} ✕` : value;
@@ -499,6 +506,9 @@
 
   function openBatchDialog() {
     els.batchText.value = "";
+    els.batchMyRig.value = "";
+    els.batchMyAnt.value = "";
+    els.batchMyPwr.value = "";
     els.batchPreview.hidden = true;
     els.batchPreview.replaceChildren();
     els.batchCount.textContent = "";
@@ -534,10 +544,18 @@
     setBatchError("");
 
     try {
+      const defaults = {
+        my_rig: els.batchMyRig.value.trim(),
+        my_ant: els.batchMyAnt.value.trim(),
+        my_pwr: els.batchMyPwr.value.trim(),
+      };
       const records = result.rows.map((row) => {
         const item = {};
         BATCH_FIELDS.forEach((field) => {
           item[field] = row[field];
+        });
+        Object.keys(defaults).forEach((field) => {
+          if (!item[field] && defaults[field]) item[field] = defaults[field];
         });
         return item;
       });

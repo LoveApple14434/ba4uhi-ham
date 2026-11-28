@@ -1008,3 +1008,23 @@ textarea:focus {
   background: #ffeef2;
   color: #b03a55;
 }
+
+.batch-defaults {
+  margin: 0 0 14px;
+  padding: 12px 14px;
+  border: 1px solid #f0d6e0;
+  border-radius: 12px;
+  background: #fffafc;
+}
+
+.batch-defaults-title {
+  margin: 0 0 10px;
+  font-size: 0.8rem;
+  color: #8a6b78;
+}
+
+.batch-defaults-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+  gap: 10px;
+}

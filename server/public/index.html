@@ -246,9 +246,29 @@
       </div>
 
       <p class="batch-hint">
-        列顺序固定：<code>date, time, callsign, freq_rx, freq_tx, mode, rst_sent, rst_rcvd, qth, rig, ant, pwr, remarks</code><br>
+        列顺序固定（前 9 列建议必填）：<br>
+        <code>date, time, callsign, freq_rx, freq_tx, mode, rst_sent, rst_rcvd, qth, grid, rig, ant, pwr, name, my_rig, my_ant, my_pwr, remarks</code><br>
+        其中 <code>rig / ant / pwr</code> 是<b>对方</b>台站，<code>my_rig / my_ant / my_pwr</code> 是<b>己方</b>台站。<br>
         分隔符用 Tab 或逗号，后面的列可省略；首行若是表头会自动跳过；单次最多 200 条。
       </p>
+
+      <div class="batch-defaults">
+        <p class="batch-defaults-title">己方台站默认值（可选，留空则用行内值）</p>
+        <div class="batch-defaults-grid">
+          <label class="field">
+            <span>己方设备</span>
+            <input id="batch-my-rig" type="text" maxlength="40" placeholder="例如 UV-K6" list="my-rig-options">
+          </label>
+          <label class="field">
+            <span>己方天线</span>
+            <input id="batch-my-ant" type="text" maxlength="80" placeholder="例如 原装">
+          </label>
+          <label class="field">
+            <span>己方功率</span>
+            <input id="batch-my-pwr" type="text" maxlength="20" placeholder="例如 L / 5W">
+          </label>
+        </div>
+      </div>
 
       <div class="batch-actions">
         <button class="btn btn-quiet" id="batch-parse" type="button">解析预览</button>
