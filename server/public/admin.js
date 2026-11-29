@@ -364,27 +364,10 @@
 
   function fillForm(record) {
     els.form.reset();
-    for (const name of [
-      "date",
-      "time",
-      "callsign",
-      "freq_rx",
-      "freq_tx",
-      "mode",
-      "rst_sent",
-      "rst_rcvd",
-      "qth",
-      "grid",
-      "rig",
-      "ant",
-      "pwr",
-      "name",
-      "my_rig",
-      "my_ant",
-      "my_pwr",
-      "remarks",
-    ]) {
-      setFormValue(name, record[name]);
+    // 按表单自带字段遍历，避免新增字段忘记加进白名单导致编辑时被清空
+    for (const field of els.form.elements) {
+      if (!field.name) continue;
+      setFormValue(field.name, record[field.name]);
     }
     setFormError("");
     state.editingId = Number(record.id);
