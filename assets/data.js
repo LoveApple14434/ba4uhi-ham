@@ -1812,7 +1812,7 @@ window.HAM_DATA = {
       "grid": "/",
       "cq_zone": "27",
       "name": "",
-      "timestamp": "2026-11-29T15:39:29.021Z"
+      "timestamp": "2026-11-29T15:39:47.915Z"
     },
     {
       "date": "2026-11-28",
@@ -1883,12 +1883,12 @@ window.HAM_DATA = {
   ],
   "sourceStats": {
     "total_qsos": 103,
-    "last_updated": "2026-11-29T15:39:36.047Z",
+    "last_updated": "2026-11-29T15:39:47.915Z",
     "unique_callsigns": 91
   },
   "sourceMeta": {
     "version": "2.0",
     "generated_by": "ham-qsl-log",
-    "generated_at": "2026-11-29T15:39:36.047Z"
+    "generated_at": "2026-11-29T15:39:47.915Z"
   }
 };
