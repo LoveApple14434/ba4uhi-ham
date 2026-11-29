@@ -886,9 +886,25 @@ async function handleApi(req, res, apiPath) {
   if (apiPath === "/api/records/export" && req.method === "GET") {
     requireAuth(req);
     const data = readData();
-    const body = buildAdif(data.records);
+    const requestUrl = new URL(req.url || "/", "http://localhost");
+    const idsRaw = requestUrl.searchParams.get("ids") || "";
+
+    let records = data.records;
+    if (idsRaw.trim()) {
+      const ids = new Set(
+        idsRaw
+          .split(",")
+          .map((value) => Number(value.trim()))
+          .filter((value) => Number.isInteger(value) && value >= 0)
+      );
+      records = data.records.filter((_record, index) => ids.has(index));
+      if (!records.length) throw new HttpError(400, "指定的记录不存在");
+    }
+
+    const body = buildAdif(records);
     const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
-    sendDownload(res, 200, `ba4uhi-qsl-${stamp}.adi`, "text/plain; charset=utf-8", body);
+    const suffix = records.length === data.records.length ? "" : `-${records.length}of${data.records.length}`;
+    sendDownload(res, 200, `ba4uhi-qsl-${stamp}${suffix}.adi`, "text/plain; charset=utf-8", body);
     return;
   }
 

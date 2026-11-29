@@ -231,32 +231,42 @@
         </div>
         <div class="record-actions">
           <button class="btn btn-small btn-quiet" type="button" data-action="edit" data-id="${Number(record.id)}">编辑</button>
+          <button class="btn btn-small btn-quiet" type="button" data-action="export" data-id="${Number(record.id)}">ADIF</button>
           <button class="btn btn-small btn-quiet danger" type="button" data-action="delete" data-id="${Number(record.id)}">删除</button>
         </div>
       </article>
     `;
   }
 
+  function filteredRecords() {
+    const query = state.query.trim().toLowerCase();
+    if (!query) return state.records;
+    return state.records.filter((record) =>
+      [
+        record.callsign,
+        record.qth,
+        record.date,
+        record.time,
+        record.grid,
+        record.rig,
+        record.remarks,
+        record.my_rig,
+      ]
+        .filter(Boolean)
+        .join(" ")
+        .toLowerCase()
+        .includes(query)
+    );
+  }
+
   function renderRecords() {
     const query = state.query.trim().toLowerCase();
-    const filtered = query
-      ? state.records.filter((record) =>
-          [
-            record.callsign,
-            record.qth,
-            record.date,
-            record.time,
-            record.grid,
-            record.rig,
-            record.remarks,
-            record.my_rig,
-          ]
-            .filter(Boolean)
-            .join(" ")
-            .toLowerCase()
-            .includes(query)
-        )
-      : state.records;
+    const filtered = filteredRecords();
+
+    els.exportAdif.textContent =
+      filtered.length === state.records.length
+        ? "导出 ADIF"
+        : `导出筛选 (${filtered.length})`;
 
     els.recordList.innerHTML = filtered.map(recordCard).join("");
     els.empty.hidden = filtered.length !== 0;
@@ -656,8 +666,24 @@
   els.loginForm.addEventListener("submit", handleLogin);
   els.logout.addEventListener("click", logout);
   els.add.addEventListener("click", openAddDialog);
+  function exportUrl(ids) {
+    const params = new URLSearchParams();
+    if (ids && ids.length) params.set("ids", ids.join(","));
+    params.set("t", String(Date.now()));
+    return `api/records/export?${params.toString()}`;
+  }
+
   els.exportAdif.addEventListener("click", () => {
-    window.location.href = `api/records/export?t=${Date.now()}`;
+    const list = filteredRecords();
+    if (!list.length) {
+      toast("当前没有可导出的记录");
+      return;
+    }
+    const isAll = list.length === state.records.length;
+    toast(isAll ? `导出全部 ${list.length} 条` : `导出筛选结果 ${list.length} 条`);
+    window.location.href = exportUrl(
+      isAll ? null : list.map((record) => Number(record.id))
+    );
   });
   els.batch.addEventListener("click", openBatchDialog);
   els.batchParse.addEventListener("click", () => {
@@ -686,6 +712,10 @@
     const id = Number(button.dataset.id);
     const record = state.records.find((item) => Number(item.id) === id);
     if (!record) return;
+    if (button.dataset.action === "export") {
+      window.location.href = exportUrl([id]);
+      return;
+    }
     if (button.dataset.action === "edit") openEditDialog(record);
     if (button.dataset.action === "delete") deleteRecord(record);
   });
