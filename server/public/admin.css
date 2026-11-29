@@ -1056,3 +1056,68 @@ textarea:focus {
     padding: 18px 16px 14px;
   }
 }
+
+/* ---------- 批量选择导出 ---------- */
+.record-card.is-selectable {
+  padding-left: 42px;
+  position: relative;
+  cursor: pointer;
+}
+
+.record-select {
+  position: absolute;
+  left: 10px;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+}
+
+.record-select input {
+  width: 17px;
+  height: 17px;
+  accent-color: var(--pink, #e58aa8);
+  cursor: pointer;
+}
+
+.record-card.is-picked {
+  background: #fff5f9;
+}
+
+.select-bar {
+  position: sticky;
+  bottom: 0;
+  z-index: 4;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+  margin-top: 12px;
+  padding: 12px 16px;
+  background: #fff;
+  border: 1px solid var(--line);
+  border-radius: 18px;
+  box-shadow: 0 12px 30px rgba(59, 40, 53, 0.12);
+}
+
+.select-count {
+  font-size: 0.85rem;
+  color: #8a6b78;
+}
+
+.select-actions {
+  display: flex;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+@media (max-width: 640px) {
+  .record-card.is-selectable {
+    padding-left: 34px;
+  }
+
+  .select-bar {
+    padding: 10px 12px;
+  }
+}

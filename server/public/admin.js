@@ -29,6 +29,12 @@
     formError: $("form-error"),
     toast: $("toast"),
     exportAdif: $("export-adif"),
+    selectBar: $("select-bar"),
+    selectCount: $("select-count"),
+    selectAll: $("select-all"),
+    selectClear: $("select-clear"),
+    selectExport: $("select-export"),
+    selectCancel: $("select-cancel"),
     batch: $("batch-button"),
     batchDialog: $("batch-dialog"),
     batchForm: $("batch-form"),
@@ -50,6 +56,8 @@
     records: [],
     query: "",
     editingId: null,
+    selecting: false,
+    selected: new Set(),
     siteUrl: "/",
     githubSync: null,
   };
@@ -218,8 +226,15 @@
       .map((value) => escapeHtml(value))
       .join(" · ");
 
+    const selectable = state.selecting;
+    const picked = selectable && state.selected.has(Number(record.id));
+
     return `
-      <article class="record-card">
+      <article class="record-card${selectable ? " is-selectable" : ""}${picked ? " is-picked" : ""}"
+               data-id="${Number(record.id)}">
+        ${selectable
+          ? `<label class="record-select"><input type="checkbox" data-select="${Number(record.id)}"${picked ? " checked" : ""}></label>`
+          : ""}
         <div class="record-date">
           <strong>${escapeHtml(date.short)}</strong>
           <span>${escapeHtml(date.year)} · ${escapeHtml(record.time || "—")}</span>
@@ -263,10 +278,20 @@
     const query = state.query.trim().toLowerCase();
     const filtered = filteredRecords();
 
-    els.exportAdif.textContent =
-      filtered.length === state.records.length
+    els.exportAdif.textContent = state.selecting
+      ? `导出所选 (${state.selected.size})`
+      : filtered.length === state.records.length
         ? "导出 ADIF"
         : `导出筛选 (${filtered.length})`;
+    els.exportAdif.classList.toggle("btn-primary", state.selecting);
+    els.exportAdif.classList.toggle("btn-quiet", !state.selecting);
+
+    els.selectBar.hidden = !state.selecting;
+    els.selectCount.textContent = `已选 ${state.selected.size} 条`;
+    els.selectExport.disabled = state.selected.size === 0;
+    els.selectExport.textContent = state.selected.size
+      ? `导出所选 (${state.selected.size})`
+      : "导出所选";
 
     els.recordList.innerHTML = filtered.map(recordCard).join("");
     els.empty.hidden = filtered.length !== 0;
@@ -673,17 +698,53 @@
     return `api/records/export?${params.toString()}`;
   }
 
+  function setSelecting(on) {
+    state.selecting = on;
+    if (!on) state.selected.clear();
+    renderRecords();
+  }
+
+  function exportSelected() {
+    if (!state.selected.size) {
+      toast("先勾选要导出的记录");
+      return;
+    }
+    const ids = Array.from(state.selected);
+    toast(`导出 ${ids.length} 条`);
+    window.location.href = exportUrl(ids);
+  }
+
   els.exportAdif.addEventListener("click", () => {
-    const list = filteredRecords();
-    if (!list.length) {
+    if (state.selecting) {
+      exportSelected();
+      return;
+    }
+    if (!state.records.length) {
       toast("当前没有可导出的记录");
       return;
     }
-    const isAll = list.length === state.records.length;
-    toast(isAll ? `导出全部 ${list.length} 条` : `导出筛选结果 ${list.length} 条`);
-    window.location.href = exportUrl(
-      isAll ? null : list.map((record) => Number(record.id))
-    );
+    setSelecting(true);
+    toast("勾选记录后点「导出所选」");
+  });
+
+  els.selectExport.addEventListener("click", exportSelected);
+  els.selectCancel.addEventListener("click", () => setSelecting(false));
+  els.selectClear.addEventListener("click", () => {
+    state.selected.clear();
+    renderRecords();
+  });
+  els.selectAll.addEventListener("click", () => {
+    filteredRecords().forEach((record) => state.selected.add(Number(record.id)));
+    renderRecords();
+  });
+
+  els.recordList.addEventListener("change", (event) => {
+    const box = event.target.closest("input[data-select]");
+    if (!box) return;
+    const id = Number(box.dataset.select);
+    if (box.checked) state.selected.add(id);
+    else state.selected.delete(id);
+    renderRecords();
   });
   els.batch.addEventListener("click", openBatchDialog);
   els.batchParse.addEventListener("click", () => {
@@ -707,6 +768,17 @@
     if (event.target === els.dialog) closeDialog();
   });
   els.recordList.addEventListener("click", (event) => {
+    if (state.selecting) {
+      if (event.target.closest("input[data-select]")) return;
+      if (event.target.closest("[data-action]")) return;
+      const card = event.target.closest(".record-card");
+      if (!card) return;
+      const id = Number(card.dataset.id);
+      if (state.selected.has(id)) state.selected.delete(id);
+      else state.selected.add(id);
+      renderRecords();
+      return;
+    }
     const button = event.target.closest("[data-action]");
     if (!button) return;
     const id = Number(button.dataset.id);
