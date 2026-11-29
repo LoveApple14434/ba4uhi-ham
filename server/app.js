@@ -253,6 +253,17 @@ function sendError(res, status, message) {
   sendJson(res, status, { error: message });
 }
 
+function sendDownload(res, status, filename, contentType, body) {
+  const payload = Buffer.from(body, "utf8");
+  res.writeHead(status, {
+    "Content-Type": contentType,
+    "Content-Length": payload.length,
+    "Content-Disposition": `attachment; filename="${filename}"`,
+    "Cache-Control": "no-store",
+  });
+  res.end(payload);
+}
+
 function redirect(res, location) {
   res.writeHead(301, { Location: location });
   res.end();
@@ -574,6 +585,84 @@ function writeData(data) {
   return content;
 }
 
+const ADIF_BANDS = [
+  [1.8, 2.0, "160M"], [3.5, 4.0, "80M"], [5.3, 5.4, "60M"], [7.0, 7.3, "40M"],
+  [10.1, 10.15, "30M"], [14.0, 14.35, "20M"], [18.068, 18.168, "17M"],
+  [21.0, 21.45, "15M"], [24.89, 24.99, "12M"], [28.0, 29.7, "10M"],
+  [50, 54, "6M"], [144, 148, "2M"], [430, 440, "70CM"], [1240, 1300, "23CM"],
+];
+
+function bandFromMhz(mhz) {
+  const value = Number(mhz);
+  if (!Number.isFinite(value) || value <= 0) return "";
+  for (const [low, high, band] of ADIF_BANDS) {
+    if (value >= low && value <= high) return band;
+  }
+  return "";
+}
+
+// ADIF 字段长度按 UTF-8 字节计
+function adifField(tag, value) {
+  const text = value == null ? "" : String(value).trim();
+  if (!text) return "";
+  const bytes = Buffer.byteLength(text, "utf8");
+  return `<${tag}:${bytes}>${text} `;
+}
+
+function adifDate(value) {
+  const text = String(value || "");
+  const match = text.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  return match ? `${match[1]}${match[2]}${match[3]}` : "";
+}
+
+function adifTime(value) {
+  const text = String(value || "");
+  const match = text.match(/^(\d{2}):(\d{2})/);
+  return match ? `${match[1]}${match[2]}` : "";
+}
+
+function buildAdif(records) {
+  const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
+  const out = [];
+  out.push("ADIF export from BA4UHI QSL Log\n");
+  out.push(adifField("ADIF_VER", "3.1.4"));
+  out.push(adifField("PROGRAMID", "BA4UHI-QSL"));
+  out.push(adifField("PROGRAMVERSION", "1.0"));
+  out.push(adifField("CREATED_TIMESTAMP", stamp));
+  out.push("<EOH>\n\n");
+
+  records.forEach((record) => {
+    const txFreq = cleanText(record.freq_tx, 20) || cleanText(record.freq_rx, 20);
+    const rxFreq = cleanText(record.freq_rx, 20);
+    const band = bandFromMhz(txFreq || rxFreq);
+
+    out.push(adifField("QSO_DATE", adifDate(record.date)));
+    out.push(adifField("TIME_ON", adifTime(record.time)));
+    out.push(adifField("CALL", record.callsign));
+    out.push(adifField("FREQ", txFreq));
+    if (rxFreq && rxFreq !== txFreq) out.push(adifField("FREQ_RX", rxFreq));
+    out.push(adifField("BAND", band));
+    out.push(adifField("MODE", record.mode));
+    out.push(adifField("RST_SENT", record.rst_sent || record.report));
+    out.push(adifField("RST_RCVD", record.rst_rcvd || record.report));
+    out.push(adifField("QTH", record.qth));
+    out.push(adifField("GRIDSQUARE", record.grid));
+    out.push(adifField("NAME", record.name));
+    out.push(adifField("RX_PWR", record.pwr));
+    out.push(adifField("TX_PWR", record.my_pwr));
+    out.push(adifField("MY_RIG", record.my_rig));
+    out.push(adifField("MY_ANTENNA", record.my_ant));
+    out.push(adifField("COMMENT", record.remarks));
+    if (record.rig || record.ant) {
+      out.push(adifField("NOTES", [record.rig && `对方设备 ${record.rig}`, record.ant && `对方天线 ${record.ant}`]
+        .filter(Boolean).join("；")));
+    }
+    out.push("<EOR>\n");
+  });
+
+  return out.join("");
+}
+
 function listResponse(data) {
   const records = data.records
     .map((record, index) => ({ ...record, id: index }))
@@ -791,6 +880,15 @@ async function handleApi(req, res, apiPath) {
       return { ...listResponse(data), added: prepared.length };
     });
     sendJson(res, 200, { ok: true, ...result });
+    return;
+  }
+
+  if (apiPath === "/api/records/export" && req.method === "GET") {
+    requireAuth(req);
+    const data = readData();
+    const body = buildAdif(data.records);
+    const stamp = new Date().toISOString().slice(0, 10).replace(/-/g, "");
+    sendDownload(res, 200, `ba4uhi-qsl-${stamp}.adi`, "text/plain; charset=utf-8", body);
     return;
   }
 

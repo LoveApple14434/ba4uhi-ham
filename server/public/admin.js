@@ -28,6 +28,7 @@
     saveButton: $("save-button"),
     formError: $("form-error"),
     toast: $("toast"),
+    exportAdif: $("export-adif"),
     batch: $("batch-button"),
     batchDialog: $("batch-dialog"),
     batchForm: $("batch-form"),
@@ -655,6 +656,9 @@
   els.loginForm.addEventListener("submit", handleLogin);
   els.logout.addEventListener("click", logout);
   els.add.addEventListener("click", openAddDialog);
+  els.exportAdif.addEventListener("click", () => {
+    window.location.href = `api/records/export?t=${Date.now()}`;
+  });
   els.batch.addEventListener("click", openBatchDialog);
   els.batchParse.addEventListener("click", () => {
     setBatchError("");
