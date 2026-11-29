@@ -221,7 +221,7 @@
     const freq = record.freq_rx ? `${escapeHtml(record.freq_rx)} MHz` : "频率未记录";
     const mode = record.mode ? escapeHtml(record.mode) : "—";
     const rst = escapeHtml(formatRst(record));
-    const meta = [record.qth, record.rig, record.remarks]
+    const meta = [record.qth, record.cq_zone && `CQ ${record.cq_zone}`, record.rig, record.remarks]
       .filter((value) => value != null && String(value).trim() !== "")
       .map((value) => escapeHtml(value))
       .join(" · ");
@@ -263,6 +263,7 @@
         record.date,
         record.time,
         record.grid,
+        record.cq_zone,
         record.rig,
         record.remarks,
         record.my_rig,
@@ -461,7 +462,7 @@
     "rst_sent", "rst_rcvd", "qth", "grid",
     "rig", "ant", "pwr", "name",
     "my_rig", "my_ant", "my_pwr",
-    "remarks",
+    "remarks", "cq_zone",
   ];
   const BATCH_PREVIEW_FIELDS = ["date", "time", "callsign", "freq_rx", "mode", "qth"];
   const BATCH_LIMIT = 200;

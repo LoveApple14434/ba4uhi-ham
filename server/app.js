@@ -365,6 +365,7 @@ function buildRecord(body, existing) {
     my_pwr: cleanText(body.my_pwr, 20),
     remarks: cleanText(body.remarks, 500),
     grid: cleanText(body.grid, 12),
+    cq_zone: cleanText(body.cq_zone, 5),
     name: cleanText(body.name, 80),
     timestamp: nowIso(),
   };
@@ -647,6 +648,7 @@ function buildAdif(records) {
     out.push(adifField("RST_RCVD", record.rst_rcvd || record.report));
     out.push(adifField("QTH", record.qth));
     out.push(adifField("GRIDSQUARE", record.grid));
+    out.push(adifField("CQZ", record.cq_zone));
     out.push(adifField("NAME", record.name));
     out.push(adifField("RX_PWR", record.pwr));
     out.push(adifField("TX_PWR", record.my_pwr));

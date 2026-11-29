@@ -184,6 +184,10 @@
           <span>网格</span>
           <input name="grid" type="text" maxlength="12" placeholder="例如 OM92lc">
         </label>
+        <label class="field">
+          <span>对方 CQ 分区</span>
+          <input name="cq_zone" type="text" inputmode="numeric" maxlength="5" placeholder="例如 24">
+        </label>
 
         <label class="field">
           <span>对方设备</span>
@@ -258,7 +262,7 @@
 
       <p class="batch-hint">
         列顺序固定（前 9 列建议必填）：<br>
-        <code>date, time, callsign, freq_rx, freq_tx, mode, rst_sent, rst_rcvd, qth, grid, rig, ant, pwr, name, my_rig, my_ant, my_pwr, remarks</code><br>
+        <code>date, time, callsign, freq_rx, freq_tx, mode, rst_sent, rst_rcvd, qth, grid, rig, ant, pwr, name, my_rig, my_ant, my_pwr, remarks, cq_zone</code><br>
         其中 <code>rig / ant / pwr</code> 是<b>对方</b>台站，<code>my_rig / my_ant / my_pwr</code> 是<b>己方</b>台站。<br>
         分隔符用 Tab 或逗号，后面的列可省略；首行若是表头会自动跳过；单次最多 200 条。
       </p>
