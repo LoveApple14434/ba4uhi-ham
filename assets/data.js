@@ -1892,17 +1892,17 @@ window.HAM_DATA = {
       "grid": "/",
       "cq_zone": "24",
       "name": "",
-      "timestamp": "2026-11-29T15:39:01.022Z"
+      "timestamp": "2026-11-29T15:41:50.133Z"
     }
   ],
   "sourceStats": {
     "total_qsos": 103,
-    "last_updated": "2026-11-29T15:41:37.297Z",
+    "last_updated": "2026-11-29T15:41:50.134Z",
     "unique_callsigns": 91
   },
   "sourceMeta": {
     "version": "2.0",
     "generated_by": "ham-qsl-log",
-    "generated_at": "2026-11-29T15:41:37.297Z"
+    "generated_at": "2026-11-29T15:41:50.134Z"
   }
 };
