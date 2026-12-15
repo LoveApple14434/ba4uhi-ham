@@ -2773,16 +2773,38 @@ window.HAM_DATA = {
       "cq_zone": "",
       "name": "",
       "timestamp": "2026-12-15T03:35:13.725Z"
+    },
+    {
+      "date": "2026-12-11",
+      "time": "22:16",
+      "callsign": "BA4VFK",
+      "freq_rx": "430.610",
+      "freq_tx": "439.610",
+      "mode": "FM",
+      "rst_sent": 59,
+      "rst_rcvd": 59,
+      "qth": "",
+      "rig": "威诺N7500",
+      "ant": "12u Yagi",
+      "pwr": "25",
+      "my_rig": "UV-K6",
+      "my_ant": "原装",
+      "my_pwr": "H",
+      "remarks": "",
+      "grid": "",
+      "cq_zone": "",
+      "name": "",
+      "timestamp": "2026-12-15T03:38:21.137Z"
     }
   ],
   "sourceStats": {
-    "total_qsos": 143,
-    "last_updated": "2026-12-15T03:35:13.742Z",
-    "unique_callsigns": 115
+    "total_qsos": 144,
+    "last_updated": "2026-12-15T03:38:21.138Z",
+    "unique_callsigns": 116
   },
   "sourceMeta": {
     "version": "2.0",
     "generated_by": "ham-qsl-log",
-    "generated_at": "2026-12-15T03:35:13.742Z"
+    "generated_at": "2026-12-15T03:38:21.138Z"
   }
 };
