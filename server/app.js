@@ -622,6 +622,33 @@ function adifTime(value) {
   return match ? `${match[1]}${match[2]}` : "";
 }
 
+const ADIF_UTC_OFFSET_MS = 8 * 60 * 60 * 1000;
+
+// 站点录入时间为 UTC+8（CST），ADIF 规范要求 UTC，导出时换算并处理跨日
+function adifUtcDateTime(dateValue, timeValue) {
+  const dateText = String(dateValue || "").trim();
+  const timeText = String(timeValue || "").trim();
+  const dateMatch = dateText.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const timeMatch = timeText.match(/^(\d{2}):(\d{2})(?::(\d{2}))?$/);
+  if (!dateMatch || !timeMatch) {
+    return { date: adifDate(dateText), time: adifTime(timeText) };
+  }
+  const utcMs = Date.UTC(
+    Number(dateMatch[1]),
+    Number(dateMatch[2]) - 1,
+    Number(dateMatch[3]),
+    Number(timeMatch[1]),
+    Number(timeMatch[2]),
+    Number(timeMatch[3] || 0)
+  ) - ADIF_UTC_OFFSET_MS;
+  const dt = new Date(utcMs);
+  const pad = (n) => String(n).padStart(2, "0");
+  return {
+    date: `${dt.getUTCFullYear()}${pad(dt.getUTCMonth() + 1)}${pad(dt.getUTCDate())}`,
+    time: `${pad(dt.getUTCHours())}${pad(dt.getUTCMinutes())}`,
+  };
+}
+
 function buildAdif(records) {
   const stamp = new Date().toISOString().replace(/[-:T]/g, "").slice(0, 14);
   const out = [];
@@ -637,8 +664,9 @@ function buildAdif(records) {
     const rxFreq = cleanText(record.freq_rx, 20);
     const band = bandFromMhz(txFreq || rxFreq);
 
-    out.push(adifField("QSO_DATE", adifDate(record.date)));
-    out.push(adifField("TIME_ON", adifTime(record.time)));
+    const qsoUtc = adifUtcDateTime(record.date, record.time);
+    out.push(adifField("QSO_DATE", qsoUtc.date));
+    out.push(adifField("TIME_ON", qsoUtc.time));
     out.push(adifField("CALL", record.callsign));
     out.push(adifField("FREQ", txFreq));
     if (rxFreq && rxFreq !== txFreq) out.push(adifField("FREQ_RX", rxFreq));
