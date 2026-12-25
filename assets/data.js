@@ -2795,16 +2795,38 @@ window.HAM_DATA = {
       "cq_zone": "",
       "name": "",
       "timestamp": "2026-12-15T03:38:21.137Z"
+    },
+    {
+      "date": "2026-12-25",
+      "time": "18:02",
+      "callsign": "BA4VFS",
+      "freq_rx": "430.610",
+      "freq_tx": "439.610",
+      "mode": "FM",
+      "rst_sent": 59,
+      "rst_rcvd": 59,
+      "qth": "金陵中学新街口校区",
+      "rig": "UV-5RH",
+      "ant": "老鹰779",
+      "pwr": "4",
+      "my_rig": "UV-K6",
+      "my_ant": "原装",
+      "my_pwr": "H",
+      "remarks": "",
+      "grid": "",
+      "cq_zone": "",
+      "name": "",
+      "timestamp": "2026-12-25T10:03:01.012Z"
     }
   ],
   "sourceStats": {
-    "total_qsos": 144,
-    "last_updated": "2026-12-20T14:36:13.735Z",
-    "unique_callsigns": 116
+    "total_qsos": 145,
+    "last_updated": "2026-12-25T10:03:01.014Z",
+    "unique_callsigns": 117
   },
   "sourceMeta": {
     "version": "2.0",
     "generated_by": "ham-qsl-log",
-    "generated_at": "2026-12-20T14:36:13.735Z"
+    "generated_at": "2026-12-25T10:03:01.014Z"
   }
 };
